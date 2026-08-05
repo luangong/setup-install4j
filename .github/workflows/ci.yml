@@ -43,7 +43,7 @@ jobs:
       #
       # It's currently not possible to preview files in the artifact.  Follow up with
       # https://github.com/actions/upload-artifact/issues/14 for further updates.
-      - uses: actions/upload-artifact@v3
+      - uses: actions/upload-artifact@v7
         with:
           path: |
             coverage
