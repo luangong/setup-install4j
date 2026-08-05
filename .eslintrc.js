@@ -11,7 +11,7 @@ module.exports = {
   overrides: [
     {
       // Config files for Node.js tools like ESLint, Babel, webpack, postcss, stylelint,
-      // Jest, etc.
+      // etc.
       files: ['./*.js'],
       env: {
         // 'eslint-config-airbnb-base' includes 'node: true' as env.
@@ -92,25 +92,13 @@ module.exports = {
       },
     },
     {
-      // *.(ts|tsx) files for unit testing with Jest
+      // *.(ts|tsx) files for unit testing with Vitest
       // Note that this block further overrides the previous block.
       files: [
         '**/__tests__/**/*.[jt]s?(x)',
         '**/?(*.)+(spec|test).[tj]s?(x)',
       ],
-      plugins: [
-        // There is no need to specify the 'jest' plugin since the
-        // 'plugin:jest/recommended' config already includes it.
-        //
-        // See https://github.com/jest-community/eslint-plugin-jest/blob/main/src/index.ts
-        // for more details.
-      ],
-      extends: [
-        'plugin:jest/recommended',
-      ],
       env: {
-        // There is no need to specify 'jest: true' since the 'eslint-plugin-jest' plugin
-        // specifies 'jest/globals: true'
         node: true,
       },
     },

@@ -1,3 +1,4 @@
+import { describe, test, expect } from 'vitest';
 import add from './add';
 
 describe('add', () => {
