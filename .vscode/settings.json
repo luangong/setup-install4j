@@ -1,14 +1,11 @@
 // https://code.visualstudio.com/docs/getstarted/settings#_workspace-settings
 {
   "diffEditor.ignoreTrimWhitespace": false,
-
-  "editor.renderFinalNewline": false,
-
+  "editor.rulers": [90],
+  "editor.tabSize": 2,
+  "editor.insertSpaces": true,
+  "editor.renderFinalNewline": "off",
   "files.insertFinalNewline": true,
   "files.trimFinalNewlines": true,
   "files.trimTrailingWhitespace": true,
-
-  "[typescript][yaml]": {
-    "editor.rulers": [90],
-  },
 }
