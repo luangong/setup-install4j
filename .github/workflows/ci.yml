@@ -23,7 +23,7 @@ jobs:
       # See https://github.com/pnpm/action-setup for more details.
       - uses: pnpm/action-setup@v2
         with:
-          version: 7
+          version: 11.20.0
 
       # https://docs.github.com/actions/automating-builds-and-tests/building-and-testing-nodejs
       # https://docs.github.com/actions/using-workflows/caching-dependencies-to-speed-up-workflows
