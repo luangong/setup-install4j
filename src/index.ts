@@ -1,17 +1,15 @@
-// eslint-disable-next-line
-// @ts-nocheck
 import * as core from '@actions/core';
 import * as exec from '@actions/exec';
 import { ExecOptions } from '@actions/exec/lib/interfaces';
 import * as tc from '@actions/tool-cache';
 
-type PlatformConfig = {
+interface PlatformConfig {
   osArch: string;
   extension: string;
   commands: string[];
   binDirectory: string;
   addToPath: boolean;
-};
+}
 
 // The Linux and macOS virtual machines both run using password-less sudo.  When you need
 // to execute commands or install tools that require more privileges than the current
@@ -26,9 +24,7 @@ type PlatformConfig = {
 // directory such as "/opt/install4j9" or "C:\Program Files\install4j9" to make life
 // easier.
 
-const platforms: {
-  [platform: string]: PlatformConfig;
-} = {
+const platforms: Record<string, PlatformConfig> = {
   win32: {
     osArch: 'windows-x64',
     extension: 'exe',
@@ -100,12 +96,9 @@ function downloadInstaller(
   // https://download.ej-technologies.com/install4j/install4j_windows-x64_10_0_4.exe
   const baseUrl = 'https://download.ej-technologies.com/install4j';
   const versionUnderscores = version.replace(/\./g, '_');
-  // eslint-disable-next-line
   const { osArch, extension } = platformConfig;
-  // eslint-disable-next-line
   const filename = `install4j_${osArch}_${versionUnderscores}.${extension}`;
   const url = `${baseUrl}/${filename}`;
-  // eslint-disable-next-line
   return tc.downloadTool(url, filename);
 }
 
@@ -113,12 +106,10 @@ async function installInstall4j(platformConfig: PlatformConfig, path: string) {
   /*
    * Execute the platform-specific commands in order
    */
-  // eslint-disable-next-line arrow-body-style, no-restricted-syntax
   for (const command of platformConfig.commands) {
     const interpolatedCommand = command.replace('<filename>', path);
     core.info(`Executing command: ${interpolatedCommand}`);
     try {
-      // eslint-disable-next-line no-await-in-loop
       await exec.exec(interpolatedCommand, undefined, execOptions);
     } catch (err) {
       core.error((err as Error).message);
@@ -150,4 +141,4 @@ function updateLicenseKey(
   } catch (err) {
     core.setFailed((err as Error).message);
   }
-})().catch(() => {});
+})();
