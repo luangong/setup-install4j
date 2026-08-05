@@ -28226,8 +28226,6 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", ({ value: true }));
-// eslint-disable-next-line
-// @ts-nocheck
 const core = __importStar(__nccwpck_require__(3644));
 const exec = __importStar(__nccwpck_require__(4625));
 const tc = __importStar(__nccwpck_require__(5754));
@@ -28308,12 +28306,9 @@ function downloadInstaller(platformConfig, version) {
     // https://download.ej-technologies.com/install4j/install4j_windows-x64_10_0_4.exe
     const baseUrl = 'https://download.ej-technologies.com/install4j';
     const versionUnderscores = version.replace(/\./g, '_');
-    // eslint-disable-next-line
     const { osArch, extension } = platformConfig;
-    // eslint-disable-next-line
     const filename = `install4j_${osArch}_${versionUnderscores}.${extension}`;
     const url = `${baseUrl}/${filename}`;
-    // eslint-disable-next-line
     return tc.downloadTool(url, filename);
 }
 function installInstall4j(platformConfig, path) {
@@ -28321,12 +28316,10 @@ function installInstall4j(platformConfig, path) {
         /*
          * Execute the platform-specific commands in order
          */
-        // eslint-disable-next-line arrow-body-style, no-restricted-syntax
         for (const command of platformConfig.commands) {
             const interpolatedCommand = command.replace('<filename>', path);
             core.info(`Executing command: ${interpolatedCommand}`);
             try {
-                // eslint-disable-next-line no-await-in-loop
                 yield exec.exec(interpolatedCommand, undefined, execOptions);
             }
             catch (err) {
@@ -28354,7 +28347,7 @@ function updateLicenseKey(platformConfig, version, license) {
     catch (err) {
         core.setFailed(err.message);
     }
-}))().catch(() => { });
+}))();
 
 
 /***/ }),
