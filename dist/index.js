@@ -28188,170 +28188,6 @@ function _unique(values) {
 
 /***/ }),
 
-/***/ 6498:
-/***/ (function(__unused_webpack_module, exports, __nccwpck_require__) {
-
-"use strict";
-
-var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    var desc = Object.getOwnPropertyDescriptor(m, k);
-    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
-      desc = { enumerable: true, get: function() { return m[k]; } };
-    }
-    Object.defineProperty(o, k2, desc);
-}) : (function(o, m, k, k2) {
-    if (k2 === undefined) k2 = k;
-    o[k2] = m[k];
-}));
-var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
-    Object.defineProperty(o, "default", { enumerable: true, value: v });
-}) : function(o, v) {
-    o["default"] = v;
-});
-var __importStar = (this && this.__importStar) || function (mod) {
-    if (mod && mod.__esModule) return mod;
-    var result = {};
-    if (mod != null) for (var k in mod) if (k !== "default" && Object.prototype.hasOwnProperty.call(mod, k)) __createBinding(result, mod, k);
-    __setModuleDefault(result, mod);
-    return result;
-};
-var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, generator) {
-    function adopt(value) { return value instanceof P ? value : new P(function (resolve) { resolve(value); }); }
-    return new (P || (P = Promise))(function (resolve, reject) {
-        function fulfilled(value) { try { step(generator.next(value)); } catch (e) { reject(e); } }
-        function rejected(value) { try { step(generator["throw"](value)); } catch (e) { reject(e); } }
-        function step(result) { result.done ? resolve(result.value) : adopt(result.value).then(fulfilled, rejected); }
-        step((generator = generator.apply(thisArg, _arguments || [])).next());
-    });
-};
-Object.defineProperty(exports, "__esModule", ({ value: true }));
-const core = __importStar(__nccwpck_require__(1138));
-const exec = __importStar(__nccwpck_require__(7596));
-const tc = __importStar(__nccwpck_require__(2107));
-// The Linux and macOS virtual machines both run using password-less sudo.  When you need
-// to execute commands or install tools that require more privileges than the current
-// user, you can use sudo without needing to provide a password.
-//
-// Windows virtual machines are configured to run as administrators with User Account
-// Control (UAC) disabled.
-//
-// https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners#administrative-privileges
-// We install install4j to a fixed directory rather than a major-version-dependent
-// directory such as "/opt/install4j9" or "C:\Program Files\install4j9" to make life
-// easier.
-const platforms = {
-    win32: {
-        osArch: 'windows-x64',
-        extension: 'exe',
-        commands: ['.\\<filename> -q -console -dir "C:\\Program Files\\install4j"'],
-        binDirectory: 'C:\\Program Files\\install4j\\bin',
-        addToPath: true,
-    },
-    linux: {
-        osArch: 'linux-x64',
-        extension: 'sh',
-        commands: ['sudo bash <filename> -- -q -dir /opt/install4j'],
-        binDirectory: '/opt/install4j/bin',
-        addToPath: true,
-    },
-    darwin: {
-        osArch: 'macos',
-        extension: 'dmg',
-        // Refer to https://github.com/Homebrew/brew/blob/master/Library/Homebrew/unpack_strategy/dmg.rb
-        // for how to install an macOS application (*.app) inside a .dmg file.
-        //
-        // Note that the 'cp' command on macOS is different from the one from GNU coreutils
-        // where the BSD 'cp' command accepts only '-R' but neither '-r' nor '--recursive'.
-        commands: [
-            'hdiutil attach <filename>',
-            'cp -R /Volumes/install4j/install4j.app /Applications',
-            'hdiutil detach /Volumes/install4j',
-        ],
-        binDirectory: '/Applications/install4j.app/Contents/Resources/app/bin',
-        addToPath: true,
-    },
-};
-const execOptions = {
-    silent: true,
-    listeners: {
-        stdout: (data) => {
-            core.info(data.toString().trim());
-        },
-        stderr: (data) => {
-            core.error(data.toString().trim());
-        },
-    },
-};
-/*
- * TODO:
- *
- * - get version and normalize
- * - compose download URL (for the specified OS)
- * - download installer
- * - run installer
- * - run install4jc to register with license
- * - add bin directory to PATH
- */
-function downloadInstaller(platformConfig, version) {
-    // https://download.ej-technologies.com/install4j/install4j_linux-x64_9_0_7.deb
-    // https://download.ej-technologies.com/install4j/install4j_linux-x64_9_0_7.sh
-    // https://download.ej-technologies.com/install4j/install4j_macos_9_0_7.dmg
-    // https://download.ej-technologies.com/install4j/install4j_windows-x64_9_0_7.exe
-    //
-    // https://download.ej-technologies.com/install4j/install4j_linux-x64_10_0_4.deb
-    // https://download.ej-technologies.com/install4j/install4j_linux-x64_10_0_4.sh
-    // https://download.ej-technologies.com/install4j/install4j_macos_10_0_4.dmg
-    // https://download.ej-technologies.com/install4j/install4j_windows-arm64_10_0_4.exe
-    // https://download.ej-technologies.com/install4j/install4j_windows-x64_10_0_4.exe
-    const baseUrl = 'https://download.ej-technologies.com/install4j';
-    const versionUnderscores = version.replace(/\./g, '_');
-    const { osArch, extension } = platformConfig;
-    const filename = `install4j_${osArch}_${versionUnderscores}.${extension}`;
-    const url = `${baseUrl}/${filename}`;
-    return tc.downloadTool(url, filename);
-}
-function installInstall4j(platformConfig, path) {
-    return __awaiter(this, void 0, void 0, function* () {
-        /*
-         * Execute the platform-specific commands in order
-         */
-        for (const command of platformConfig.commands) {
-            const interpolatedCommand = command.replace('<filename>', path);
-            core.info(`Executing command: ${interpolatedCommand}`);
-            try {
-                yield exec.exec(interpolatedCommand, undefined, execOptions);
-            }
-            catch (err) {
-                core.error(err.message);
-            }
-        }
-        if (platformConfig.addToPath) {
-            core.addPath(platformConfig.binDirectory);
-        }
-    });
-}
-function updateLicenseKey(platformConfig, version, license) {
-    return exec.exec('install4jc', ['--license', license], execOptions);
-}
-(() => __awaiter(void 0, void 0, void 0, function* () {
-    try {
-        const version = core.getInput('version', { required: true });
-        const license = core.getInput('license', { required: true });
-        // const cache = core.getBooleanInput('cache');
-        const platformConfig = platforms[process.platform];
-        const path = yield downloadInstaller(platformConfig, version);
-        yield installInstall4j(platformConfig, path);
-        yield updateLicenseKey(platformConfig, version, license);
-    }
-    catch (err) {
-        core.setFailed(err.message);
-    }
-}))();
-
-
-/***/ }),
-
 /***/ 2613:
 /***/ ((module) => {
 
@@ -30250,18 +30086,186 @@ module.exports = parseParams
 /******/ 	}
 /******/ 	
 /************************************************************************/
+/******/ 	/* webpack/runtime/compat get default export */
+/******/ 	(() => {
+/******/ 		// getDefaultExport function for compatibility with non-harmony modules
+/******/ 		__nccwpck_require__.n = (module) => {
+/******/ 			var getter = module && module.__esModule ?
+/******/ 				() => (module['default']) :
+/******/ 				() => (module);
+/******/ 			__nccwpck_require__.d(getter, { a: getter });
+/******/ 			return getter;
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/define property getters */
+/******/ 	(() => {
+/******/ 		// define getter functions for harmony exports
+/******/ 		__nccwpck_require__.d = (exports, definition) => {
+/******/ 			for(var key in definition) {
+/******/ 				if(__nccwpck_require__.o(definition, key) && !__nccwpck_require__.o(exports, key)) {
+/******/ 					Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 				}
+/******/ 			}
+/******/ 		};
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/hasOwnProperty shorthand */
+/******/ 	(() => {
+/******/ 		__nccwpck_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
+/******/ 	})();
+/******/ 	
+/******/ 	/* webpack/runtime/make namespace object */
+/******/ 	(() => {
+/******/ 		// define __esModule on exports
+/******/ 		__nccwpck_require__.r = (exports) => {
+/******/ 			if(typeof Symbol !== 'undefined' && Symbol.toStringTag) {
+/******/ 				Object.defineProperty(exports, Symbol.toStringTag, { value: 'Module' });
+/******/ 			}
+/******/ 			Object.defineProperty(exports, '__esModule', { value: true });
+/******/ 		};
+/******/ 	})();
+/******/ 	
 /******/ 	/* webpack/runtime/compat */
 /******/ 	
 /******/ 	if (typeof __nccwpck_require__ !== 'undefined') __nccwpck_require__.ab = __dirname + "/";
 /******/ 	
 /************************************************************************/
-/******/ 	
-/******/ 	// startup
-/******/ 	// Load entry module and return exports
-/******/ 	// This entry module is referenced by other modules so it can't be inlined
-/******/ 	var __webpack_exports__ = __nccwpck_require__(6498);
-/******/ 	module.exports = __webpack_exports__;
-/******/ 	
+var __webpack_exports__ = {};
+// This entry need to be wrapped in an IIFE because it need to be in strict mode.
+(() => {
+"use strict";
+__nccwpck_require__.r(__webpack_exports__);
+/* harmony import */ var _actions_core__WEBPACK_IMPORTED_MODULE_0__ = __nccwpck_require__(1138);
+/* harmony import */ var _actions_core__WEBPACK_IMPORTED_MODULE_0___default = /*#__PURE__*/__nccwpck_require__.n(_actions_core__WEBPACK_IMPORTED_MODULE_0__);
+/* harmony import */ var _actions_exec__WEBPACK_IMPORTED_MODULE_1__ = __nccwpck_require__(7596);
+/* harmony import */ var _actions_exec__WEBPACK_IMPORTED_MODULE_1___default = /*#__PURE__*/__nccwpck_require__.n(_actions_exec__WEBPACK_IMPORTED_MODULE_1__);
+/* harmony import */ var _actions_tool_cache__WEBPACK_IMPORTED_MODULE_2__ = __nccwpck_require__(2107);
+/* harmony import */ var _actions_tool_cache__WEBPACK_IMPORTED_MODULE_2___default = /*#__PURE__*/__nccwpck_require__.n(_actions_tool_cache__WEBPACK_IMPORTED_MODULE_2__);
+
+
+
+// The Linux and macOS virtual machines both run using password-less sudo.  When you need
+// to execute commands or install tools that require more privileges than the current
+// user, you can use sudo without needing to provide a password.
+//
+// Windows virtual machines are configured to run as administrators with User Account
+// Control (UAC) disabled.
+//
+// https://docs.github.com/en/actions/using-github-hosted-runners/about-github-hosted-runners#administrative-privileges
+// We install install4j to a fixed directory rather than a major-version-dependent
+// directory such as "/opt/install4j9" or "C:\Program Files\install4j9" to make life
+// easier.
+const platforms = {
+    win32: {
+        osArch: 'windows-x64',
+        extension: 'exe',
+        commands: ['.\\<filename> -q -console -dir "C:\\Program Files\\install4j"'],
+        binDirectory: 'C:\\Program Files\\install4j\\bin',
+        addToPath: true,
+    },
+    linux: {
+        osArch: 'linux-x64',
+        extension: 'sh',
+        commands: ['sudo bash <filename> -- -q -dir /opt/install4j'],
+        binDirectory: '/opt/install4j/bin',
+        addToPath: true,
+    },
+    darwin: {
+        osArch: 'macos',
+        extension: 'dmg',
+        // Refer to https://github.com/Homebrew/brew/blob/master/Library/Homebrew/unpack_strategy/dmg.rb
+        // for how to install an macOS application (*.app) inside a .dmg file.
+        //
+        // Note that the 'cp' command on macOS is different from the one from GNU coreutils
+        // where the BSD 'cp' command accepts only '-R' but neither '-r' nor '--recursive'.
+        commands: [
+            'hdiutil attach <filename>',
+            'cp -R /Volumes/install4j/install4j.app /Applications',
+            'hdiutil detach /Volumes/install4j',
+        ],
+        binDirectory: '/Applications/install4j.app/Contents/Resources/app/bin',
+        addToPath: true,
+    },
+};
+const execOptions = {
+    silent: true,
+    listeners: {
+        stdout: (data) => {
+            _actions_core__WEBPACK_IMPORTED_MODULE_0__.info(data.toString().trim());
+        },
+        stderr: (data) => {
+            _actions_core__WEBPACK_IMPORTED_MODULE_0__.error(data.toString().trim());
+        },
+    },
+};
+/*
+ * TODO:
+ *
+ * - get version and normalize
+ * - compose download URL (for the specified OS)
+ * - download installer
+ * - run installer
+ * - run install4jc to register with license
+ * - add bin directory to PATH
+ */
+function downloadInstaller(platformConfig, version) {
+    // https://download.ej-technologies.com/install4j/install4j_linux-x64_9_0_7.deb
+    // https://download.ej-technologies.com/install4j/install4j_linux-x64_9_0_7.sh
+    // https://download.ej-technologies.com/install4j/install4j_macos_9_0_7.dmg
+    // https://download.ej-technologies.com/install4j/install4j_windows-x64_9_0_7.exe
+    //
+    // https://download.ej-technologies.com/install4j/install4j_linux-x64_10_0_4.deb
+    // https://download.ej-technologies.com/install4j/install4j_linux-x64_10_0_4.sh
+    // https://download.ej-technologies.com/install4j/install4j_macos_10_0_4.dmg
+    // https://download.ej-technologies.com/install4j/install4j_windows-arm64_10_0_4.exe
+    // https://download.ej-technologies.com/install4j/install4j_windows-x64_10_0_4.exe
+    const baseUrl = 'https://download.ej-technologies.com/install4j';
+    const versionUnderscores = version.replace(/\./g, '_');
+    const { osArch, extension } = platformConfig;
+    const filename = `install4j_${osArch}_${versionUnderscores}.${extension}`;
+    const url = `${baseUrl}/${filename}`;
+    return _actions_tool_cache__WEBPACK_IMPORTED_MODULE_2__.downloadTool(url, filename);
+}
+async function installInstall4j(platformConfig, path) {
+    /*
+     * Execute the platform-specific commands in order
+     */
+    for (const command of platformConfig.commands) {
+        const interpolatedCommand = command.replace('<filename>', path);
+        _actions_core__WEBPACK_IMPORTED_MODULE_0__.info(`Executing command: ${interpolatedCommand}`);
+        try {
+            await _actions_exec__WEBPACK_IMPORTED_MODULE_1__.exec(interpolatedCommand, undefined, execOptions);
+        }
+        catch (err) {
+            _actions_core__WEBPACK_IMPORTED_MODULE_0__.error(err.message);
+        }
+    }
+    if (platformConfig.addToPath) {
+        _actions_core__WEBPACK_IMPORTED_MODULE_0__.addPath(platformConfig.binDirectory);
+    }
+}
+function updateLicenseKey(platformConfig, version, license) {
+    return _actions_exec__WEBPACK_IMPORTED_MODULE_1__.exec('install4jc', ['--license', license], execOptions);
+}
+(async () => {
+    try {
+        const version = _actions_core__WEBPACK_IMPORTED_MODULE_0__.getInput('version', { required: true });
+        const license = _actions_core__WEBPACK_IMPORTED_MODULE_0__.getInput('license', { required: true });
+        // const cache = core.getBooleanInput('cache');
+        const platformConfig = platforms[process.platform];
+        const path = await downloadInstaller(platformConfig, version);
+        await installInstall4j(platformConfig, path);
+        await updateLicenseKey(platformConfig, version, license);
+    }
+    catch (err) {
+        _actions_core__WEBPACK_IMPORTED_MODULE_0__.setFailed(err.message);
+    }
+})();
+
+})();
+
+module.exports = __webpack_exports__;
 /******/ })()
 ;
 //# sourceMappingURL=index.js.map
