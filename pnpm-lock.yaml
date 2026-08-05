@@ -20,9 +20,6 @@ importers:
       '@actions/glob':
         specifier: ^0.4.0
         version: 0.4.0
-      '@actions/http-client':
-        specifier: ^2.2.3
-        version: 2.2.3
       '@actions/tool-cache':
         specifier: ^2.0.2
         version: 2.0.2
