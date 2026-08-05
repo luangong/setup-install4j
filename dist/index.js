@@ -60549,14 +60549,14 @@ var exec_awaiter = (undefined && undefined.__awaiter) || function (thisArg, _arg
  */
 function exec_exec(commandLine, args, options) {
     return exec_awaiter(this, void 0, void 0, function* () {
-        const commandArgs = tr.argStringToArray(commandLine);
+        const commandArgs = argStringToArray(commandLine);
         if (commandArgs.length === 0) {
             throw new Error(`Parameter 'commandLine' cannot be null or empty.`);
         }
         // Path to tool to execute should be first arg
         const toolPath = commandArgs[0];
         args = commandArgs.slice(1).concat(args || []);
-        const runner = new tr.ToolRunner(toolPath, args, options);
+        const runner = new ToolRunner(toolPath, args, options);
         return runner.exec();
     });
 }
@@ -60988,8 +60988,6 @@ function getIDToken(aud) {
  */
 
 //# sourceMappingURL=core.js.map
-// EXTERNAL MODULE: ../../Library/pnpm/store/v11/links/@actions/exec/1.1.1/fd29ff438098cacd763916b06cd89e3bf3e9fa809ac177e127c2fac4a79f4c1a/node_modules/@actions/exec/lib/exec.js
-var lib_exec = __nccwpck_require__(7596);
 // EXTERNAL MODULE: ../../Library/pnpm/store/v11/links/@actions/tool-cache/2.0.2/cc86a5ec49dcccecf6da416fa22237ad20bf94871c9d4f56b7e272d164ae720a/node_modules/@actions/tool-cache/lib/tool-cache.js
 var tool_cache = __nccwpck_require__(2107);
 ;// CONCATENATED MODULE: ./src/index.ts
@@ -61086,7 +61084,7 @@ async function installInstall4j(platformConfig, path) {
         const interpolatedCommand = command.replace('<filename>', path);
         info(`Executing command: ${interpolatedCommand}`);
         try {
-            await lib_exec.exec(interpolatedCommand, undefined, execOptions);
+            await exec_exec(interpolatedCommand, undefined, execOptions);
         }
         catch (err) {
             error(err.message);
@@ -61097,7 +61095,7 @@ async function installInstall4j(platformConfig, path) {
     }
 }
 function updateLicenseKey(platformConfig, version, license) {
-    return lib_exec.exec('install4jc', ['--license', license], execOptions);
+    return exec_exec('install4jc', ['--license', license], execOptions);
 }
 (async () => {
     try {

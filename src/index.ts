@@ -1,6 +1,5 @@
 import * as core from '@actions/core';
-import * as exec from '@actions/exec';
-import { ExecOptions } from '@actions/exec/lib/interfaces';
+import { ExecOptions, exec } from '@actions/exec';
 import * as tc from '@actions/tool-cache';
 
 interface PlatformConfig {
@@ -110,7 +109,7 @@ async function installInstall4j(platformConfig: PlatformConfig, path: string) {
     const interpolatedCommand = command.replace('<filename>', path);
     core.info(`Executing command: ${interpolatedCommand}`);
     try {
-      await exec.exec(interpolatedCommand, undefined, execOptions);
+      await exec(interpolatedCommand, undefined, execOptions);
     } catch (err) {
       core.error((err as Error).message);
     }
@@ -126,7 +125,7 @@ function updateLicenseKey(
   version: string,
   license: string,
 ): Promise<number> {
-  return exec.exec('install4jc', ['--license', license], execOptions);
+  return exec('install4jc', ['--license', license], execOptions);
 }
 
 (async () => {
